@@ -52,7 +52,7 @@ Závislosti míří jedním směrem: `features → store → geometry/domain`; `
 6. [x] Elektro: zásuvky, vypínače, světla, rozvaděč; kabely s typem a okruhem, auto-trasování (editovatelné), zobrazení skrz zdi/strop/nábytek
 7. [x] Nábytek a spotřebiče: pračka, sušička, lednice, digestoř; volné otáčení, kolize, tisk po stránkách (Půdorys / Vybavení / Elektro)
 8. [x] Stavební prvky: stoupačka, topení, okno, dveře (závěs, směr otevírání), otvor, pevné body (kruh, obdélník) s volitelným přichycením ke zdi
-9. [x] Dekorace: police, regál, květiny; barva a materiál podlahy, barva a materiál každé stěny, obklad do zvolené výšky (např. koupelna, WC)
+9. [x] Dekorace: police, regál, květiny (i převislá), lampy, notebook; ve Vybavení i otevřený regál s policemi; barva a materiál podlahy, barva a materiál každé stěny, obklad do zvolené výšky (např. koupelna, WC)
 
 ## Záložky
 Každá záložka upravuje jen svou vrstvu (v 2D, 3D, panelu i klávesnicí), ostatní jsou průsvitné a nereagují na myš:
