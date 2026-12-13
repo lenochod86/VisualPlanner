@@ -87,6 +87,102 @@ function shelf(): ModelPart[] {
   ]
 }
 
+/**
+ * Převislá květina: květináč nahoře (stojí na polici nebo visí), z něj přes okraj padají šlahouny s drobnými listy.
+ * Šlahouny jsou různě dlouhé a mírně se kývají; vše deterministicky, model vypadá pokaždé stejně.
+ */
+function hangingPlant(): ModelPart[] {
+  const pot = '#e6e1d6'
+  const parts: ModelPart[] = [
+    cyl([0.27, 0.73], [0.7, 0.9], [0.27, 0.73], pot),                  // tělo květináče
+    cyl([0.24, 0.76], [0.9, 0.94], [0.24, 0.76], pot),                 // okraj
+    cyl([0.28, 0.72], [0.925, 0.945], [0.28, 0.72], '#4a3626'),        // zemina
+  ]
+  const greens = ['#2f7a3e', '#3f9250', '#4fa85a', '#68bb6c']
+  const aspect = 35 / 70                                                // šířka / výška kusu: list je zploštělý
+  const leaf = (cx: number, cy: number, cz: number, size: number, color: string) =>
+    sphere(around(cx, size), around(cy, size * 0.6 * aspect), around(cz, size), color)
+  // nízký trs listů nad zeminou
+  for (let i = 0; i < 9; i++) {
+    const a = i * 2.39996, r = 0.06 + (i % 3) * 0.06
+    parts.push(leaf(0.5 + Math.cos(a) * r, 0.96 + (i % 2) * 0.02, 0.5 + Math.sin(a) * r, 0.07, greens[i % 4]))
+  }
+  // šlahouny: přes okraj ven a pak dolů; konec 5-50 % výšky nad spodní hranou
+  const vines = 9
+  for (let v = 0; v < vines; v++) {
+    const a = (v / vines) * Math.PI * 2 + 0.3
+    const end = 0.05 + ((v * 7) % 10) * 0.05
+    const steps = Math.round((0.9 - end) / 0.05)
+    let prev: [number, number, number] | null = null
+    for (let s = 0; s <= steps; s++) {
+      const y = 0.92 - s * ((0.92 - end) / steps)
+      const r = Math.min(0.42, 0.26 + s * 0.06) + Math.sin(s * 0.9 + v) * 0.02
+      const x = 0.5 + Math.cos(a) * r, z = 0.5 + Math.sin(a) * r
+      if (prev) parts.push(cyl(around((x + prev[0]) / 2, 0.006), [y, prev[1]], around((z + prev[2]) / 2, 0.006), '#5d7f3f'))
+      // listy střídavě po stranách šlahounu, ke konci menší
+      const side = s % 2 ? 0.035 : -0.035
+      const size = 0.055 * (1 - (s / steps) * 0.35)
+      parts.push(leaf(x - Math.sin(a) * side, y, z + Math.cos(a) * side, size, greens[(v + s) % 4]))
+      prev = [x, y, z]
+    }
+  }
+  return parts
+}
+
+/** Notebook: otevřený, displej svisle u zadní hrany (z = 0) a obrazovka svítí do místnosti. */
+function laptop(): ModelPart[] {
+  const alu = '#b8bec4'
+  return [
+    box([0, 1], [0, 0.07], [0.05, 1], alu),                            // spodní díl
+    box([0.07, 0.93], [0.07, 0.076], [0.12, 0.6], '#2b2e33'),          // klávesnice
+    box([0.36, 0.64], [0.07, 0.074], [0.68, 0.93], '#a5abb1'),         // touchpad
+    box([0, 1], [0.04, 1], [0, 0.05], alu),                            // víko
+    { shape: 'box', x: [0.04, 0.96], y: [0.12, 0.95], z: [0.05, 0.058], color: '#3d6fa8', glow: true },   // displej
+    box([0.03, 0.97], [0.03, 0.07], [0.03, 0.07], '#8d9399'),          // pant
+  ]
+}
+
+/** Regál s policemi: otevřený (bez zad a boků), čtyři kovové nohy, dřevěné police a věci na nich (koše, krabice, knihy, květináč). */
+function shelvingUnit(): ModelPart[] {
+  const metal = '#3a3d42', wood = '#cdb89a'
+  const parts: ModelPart[] = []
+  // nohy v rozích
+  for (const x of [[0, 0.025], [0.975, 1]] as Range[]) for (const z of [[0, 0.04], [0.96, 1]] as Range[]) parts.push(box(x, [0, 1], z, metal))
+  const levels = [0.04, 0.27, 0.5, 0.73, 0.96]
+  for (const y0 of levels) {
+    parts.push(box([0, 1], [y0, y0 + 0.02], [0, 1], wood))                          // police
+    parts.push(box([0, 1], [y0 - 0.012, y0], [0, 0.03], metal))                     // zadní příčka pod policí
+    parts.push(box([0, 0.025], [y0 - 0.012, y0], [0, 1], metal))                    // boční příčky
+    parts.push(box([0.975, 1], [y0 - 0.012, y0], [0, 1], metal))
+  }
+  const top = (i: number) => levels[i] + 0.02
+  // dole dva proutěné koše
+  parts.push(box([0.05, 0.46], [top(0), top(0) + 0.15], [0.1, 0.92], '#b08a5a'))
+  parts.push(box([0.54, 0.95], [top(0), top(0) + 0.15], [0.1, 0.92], '#b08a5a'))
+  parts.push(box([0.05, 0.46], [top(0) + 0.15, top(0) + 0.16], [0.1, 0.92], '#9a7646'))
+  parts.push(box([0.54, 0.95], [top(0) + 0.15, top(0) + 0.16], [0.1, 0.92], '#9a7646'))
+  // druhá police: řada knih a úložná krabice
+  const bookColors = ['#b5513f', '#3f6fb5', '#d9b64a', '#4a8f5a', '#7a4fa0', '#d97a3a', '#5a6b7a']
+  let x = 0.05
+  bookColors.forEach((color, n) => {
+    const w = 0.035 + (n % 3) * 0.01
+    parts.push(box([x, x + w], [top(1), top(1) + 0.16 - (n % 2) * 0.025], [0.2, 0.85], color))
+    x += w + 0.004
+  })
+  parts.push(box([0.62, 0.94], [top(1), top(1) + 0.12], [0.12, 0.9], '#e8e4da'))
+  // třetí police: květináč s rostlinou a stoh ležících knih
+  parts.push(cyl([0.12, 0.3], [top(2), top(2) + 0.08], [0.3, 0.75], '#b5654a'))
+  parts.push(sphere([0.08, 0.34], [top(2) + 0.07, top(2) + 0.17], [0.22, 0.83], '#4fa85a'))
+  parts.push(box([0.55, 0.9], [top(2), top(2) + 0.02], [0.2, 0.85], '#3f6fb5'))
+  parts.push(box([0.57, 0.88], [top(2) + 0.02, top(2) + 0.035], [0.22, 0.83], '#b5513f'))
+  parts.push(box([0.56, 0.86], [top(2) + 0.035, top(2) + 0.05], [0.25, 0.8], '#d9b64a'))
+  // čtvrtá police: dvě krabice a váza
+  parts.push(box([0.06, 0.36], [top(3), top(3) + 0.1], [0.12, 0.9], '#7a8a9a'))
+  parts.push(box([0.4, 0.68], [top(3), top(3) + 0.1], [0.12, 0.9], '#7a8a9a'))
+  parts.push(cyl([0.76, 0.88], [top(3), top(3) + 0.13], [0.35, 0.65], '#e8e4da'))
+  return parts
+}
+
 /** Kuchyňská linka se sporákem (vlevo) a dřezem (vpravo); ostatní skříňky jsou jen dvířka a zásuvky. */
 function kitchenUnit(): ModelPart[] {
   const chrome = '#c9ced3', dark = '#2a2d31'
@@ -185,6 +281,9 @@ export const FURNITURE_MODELS: Record<FurnitureKind, ModelPart[]> = {
   ],
 
   tv: [box([0, 1], [0, 1], [0, 1], '#15171a')],
+
+  // regál s policemi: otevřený kovový rám s pěti dřevěnými policemi a věcmi na nich
+  'shelving-unit': shelvingUnit(),
 
   wardrobe: [
     box([0, 1], [0, 1], [0, 1], '#cdbb9f'),
@@ -287,6 +386,12 @@ export const FURNITURE_MODELS: Record<FurnitureKind, ModelPart[]> = {
 
   // velká rostlina: nižší šedý květináč a vyšší koruna s větším počtem listů
   'plant-large': houseplant({ pot: '#8a8f94', potTop: 0.2, leaves: 40, leafSize: 0.2, crownBottom: 0.3, aspect: 45 / 160 }),
+
+  // převislá květina: květináč nahoře, šlahouny visí přes okraj (výchozí výška 110 cm, např. na polici nebo regálu)
+  'plant-hanging': hangingPlant(),
+
+  // notebook na stole (výchozí výška 75 cm): otevřený, displej u zadní hrany
+  laptop: laptop(),
 
   // stojací lampa: kruhová podstava, tenká noha s mosazným prstencem a látkové stínidlo se světlem uvnitř
   'floor-lamp': [

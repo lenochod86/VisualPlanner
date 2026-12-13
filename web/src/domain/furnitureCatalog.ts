@@ -36,6 +36,7 @@ export const FURNITURE_KINDS: Record<FurnitureKind, FurnitureSpec> = {
   chair:          { label: 'Židle',             category: 'living',   w: 45,  d: 45,  h: 90,  elev: 0,  color: '#c9a883' },
   tv:             { label: 'Televize',          category: 'living',   w: 110, d: 6,   h: 65,  elev: 100, color: '#444444' },
   wardrobe:       { label: 'Skříň',             category: 'living',   w: 100, d: 60,  h: 220, elev: 0,  color: '#d7c7ad' },
+  'shelving-unit': { label: 'Regál s policemi', category: 'living',   w: 90,  d: 40,  h: 180, elev: 0,  color: '#cdb89a' },
   'kitchen-unit': { label: 'Kuchyňská linka',   category: 'kitchen',  w: 240, d: 60,  h: 90,  elev: 0,  color: '#e8e4dc' },
   hood:           { label: 'Digestoř',          category: 'kitchen',  w: 60,  d: 50,  h: 75,  elev: 150, color: '#c3c8cd' },
   washer:         { label: 'Pračka',            category: 'appliances', w: 60, d: 60, h: 85,  elev: 0, color: '#f4f6f8' },
@@ -47,6 +48,8 @@ export const FURNITURE_KINDS: Record<FurnitureKind, FurnitureSpec> = {
   'floor-lamp':   { label: 'Stojací lampa',     category: 'decor',      w: 40,  d: 40,  h: 170, elev: 0,   color: '#e8d9a8', round: true },
   'table-lamp':   { label: 'Stolní lampička',   category: 'decor',      w: 22,  d: 22,  h: 40,  elev: 75,  color: '#e8d9a8', round: true },
   'plant-large':  { label: 'Velká rostlina',    category: 'decor',      w: 45,  d: 45,  h: 160, elev: 0,   color: '#7db579', round: true },
+  'plant-hanging': { label: 'Převislá květina', category: 'decor',      w: 35,  d: 35,  h: 70,  elev: 110, color: '#8fc28a', round: true },
+  laptop:         { label: 'Notebook',          category: 'decor',      w: 34,  d: 24,  h: 22,  elev: 75,  color: '#9aa1a8' },
 }
 
 /** Dekorace (police, květiny…) se upravují v záložce Dekorace, ostatní nábytek ve Vybavení. */
